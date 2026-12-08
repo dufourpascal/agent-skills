@@ -7,7 +7,7 @@ description: Watch a GitHub PR until its checks are green and its review threads
 
 Get an open PR to green checks and no unresolved review threads with the smallest correct changes. No bot reviews PRs on GitHub: the AI review happens before the PR, with the Opus 5.5 and Haiku 5.5 reviewers from the global `~/.codex/AGENTS.md`. Don't request a review on GitHub or wait for one. Never merge. Merging is the caller's decision.
 
-A caller (such as full-stop) may pass a budget of fix rounds for review comments and a list of follow-ups. Once the budget is spent, answer further findings with a pointer to the follow-ups and resolve the thread instead of fixing them; a deferred finding that comes back gets the same answer and is not a stop. Only a finding that loses data or breaks the change's main path still gets a fix. Fixes for CI failures that don't change behavior (lint, formatting, types) don't use the budget.
+A caller (such as full-stop) may pass a budget of fix rounds for review comments and a list of follow-ups. Once the budget is spent, answer further findings with a pointer to the follow-ups and resolve the thread instead of fixing them; a deferred finding that comes back gets the same answer and is not a stop. Only a finding that loses data or breaks the change's main path, or a failing check that needs a code fix, still gets a fix; report it as past the budget so the caller re-checks it. Fixes for CI failures that don't change behavior (lint, formatting, types) don't use the budget.
 
 ## Loop
 
@@ -16,9 +16,9 @@ A caller (such as full-stop) may pass a budget of fix rounds for review comments
    - **Review comments** (from people or any bot): triage each thread with the `fix-pr-issues` rules. Check it against the current code. Fix real issues with the narrowest change. Push back with a concrete reason on anything out of scope, speculative or not worth the churn. No scope creep. Reply, then resolve the thread.
    - **Failing CI:** fix it the same way.
    - **Comments outside threads** (review bodies, PR conversation): triage them the same way and reply on the PR.
-   - If you made fixes, batch them into one commit per round, rerun the affected checks, push, and check again from the top of this step.
+   - If you made fixes, batch them into one commit per round, rerun the affected checks, push, and check again from the top of this step. After a push, only checks on the new head count: if the repo has workflows that run on pull requests or an earlier head had checks, treat missing or queued checks on the new head as pending, not as green or stuck.
    - **Done** when no checks are failing or pending, no threads are unresolved and every new comment has been answered. A PR without any checks counts as green. Go to step 5.
-   - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), or when the only pending checks have not started while everything else has finished.
+   - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), or when a required check has no run on this head after all of the head's other checks have finished. Queued runs count as pending.
 3. **Wait** only while checks are pending. In T3 Code, call `watch_pull_request` and end the turn with a status that names the pending checks; it wakes on passed or failed checks and new comments, so a check that hangs without reporting stays visible in that status rather than waking you. Elsewhere, poll with `gh` about every 5 minutes.
 4. **On each wake-up**, go back to step 2.
 5. **Finish.** Call `unwatch_pull_request` in T3 Code if you watched. List every fix that changed behavior, with its commit, so the caller can re-review the final head.
