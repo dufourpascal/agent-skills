@@ -7,7 +7,7 @@ description: Watch a GitHub PR until its checks are green and its review threads
 
 Get an open PR to green checks and no unresolved review threads with the smallest correct changes. No bot reviews PRs on GitHub: the AI review happens before the PR, with the Opus 5.5 and Haiku 5.5 reviewers from the global `~/.codex/AGENTS.md`. Don't request a review on GitHub or wait for one. Never merge. Merging is the caller's decision.
 
-A caller (such as full-stop) may pass a budget of fix rounds for review comments and a list of follow-ups. Once the budget is spent, answer further findings with a pointer to the follow-ups and resolve the thread instead of fixing them; a deferred finding that comes back gets the same answer and is not a stop. Only a finding that loses data or breaks the change's main path, or a failing check that needs a code fix, still gets a fix; report it as past the budget so the caller re-checks it. Fixes for CI failures that don't change behavior (lint, formatting, types) don't use the budget.
+A caller (such as full-stop) may pass a budget of re-check rounds and a list of follow-ups; each fix round that changes behavior uses one. Once the budget is spent, answer further findings with a pointer to the follow-ups and resolve the thread instead of fixing them; a deferred finding that comes back gets the same answer and is not a stop. Only a finding that loses data or breaks the change's main path, or a failing check that needs a code fix, still gets a fix; report it as past the budget so the caller re-checks it. Fixes for CI failures that don't change behavior (lint, formatting, types) don't use the budget.
 
 ## Loop
 
@@ -19,10 +19,10 @@ A caller (such as full-stop) may pass a budget of fix rounds for review comments
    - If you made fixes, batch them into one commit per round, rerun the affected checks, push, and check again from the top of this step. After a push, only checks on the new head count: if the repo has workflows that run on pull requests or an earlier head had checks, treat missing or queued checks on the new head as pending, not as green or stuck.
    - **Done** when no checks are failing or pending, no threads are unresolved and every new comment has been answered. A PR without any checks counts as green. Go to step 5.
    - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), or when a required check has no run on this head after all of the head's other checks have finished. Queued runs count as pending.
-3. **Wait** only while checks are pending. In T3 Code, call `watch_pull_request` and end the turn with a status that names the pending checks; it wakes on passed or failed checks and new comments, so a check that hangs without reporting stays visible in that status rather than waking you. Elsewhere, poll with `gh` about every 5 minutes.
+3. **Wait** only while checks are pending. In T3 Code, call `watch_pull_request` and end the turn with a status that names the pending checks; it wakes on passed or failed checks and new comments, so a check that hangs without reporting stays visible in that status rather than waking you. Elsewhere, wait with a Monitor `until` loop on `gh pr checks` and the PR's comment count, not a `sleep` loop.
 4. **On each wake-up**, go back to step 2.
 5. **Finish.** Call `unwatch_pull_request` in T3 Code if you watched. List every fix that changed behavior, with its commit, so the caller can re-review the final head.
 
 ## Stop and report
 
-Stop after about 5 fix rounds, when step 2 finds the PR blocked, or when the same failure or comment comes back after a fix or pushback (except a deferred finding, as above). The report covers: rounds, fixes made, whether any fix changed behavior, each pushback with its reason, and the final state.
+Stop after about 5 fix rounds, when step 2 finds the PR blocked, or when the same failure or comment comes back after a fix or pushback (except a deferred finding, as above). On every stop, call `unwatch_pull_request` in T3 Code if you watched. The report covers: rounds, fixes made, whether any fix changed behavior, each pushback with its reason, and the final state.
