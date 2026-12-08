@@ -18,10 +18,10 @@ A caller (such as full-stop) may pass a budget of re-check rounds and a list of 
    - **Comments outside threads** (review bodies, PR conversation): triage them the same way and reply on the PR.
    - If you made fixes, batch them into one commit per round, rerun the affected checks, push, and check again from the top of this step. After a push, only checks on the new head count, and the checks that reported on the previous head are expected on it:
      - A check from outside GitHub Actions (Vercel, CircleCI and other apps) stays pending until it reports on the new head.
-     - A GitHub Actions check is skipped when `gh run list --commit <sha>` shows no run of its workflow for the new head after the head's other checks have finished (a path filter excluded it). Runs can take a minute to appear, so don't decide this right after the push.
-     - A required check counts as skipped only if GitHub doesn't require it on this head; otherwise it is Blocked, below.
+     - A GitHub Actions check is skipped when its workflow's trigger filters (`paths`, `paths-ignore`, `branches`) exclude this push: compare them with `git diff --name-only <previous head> <new head>` right after the push. Otherwise it stays pending until it reports.
+     - A skipped check that GitHub requires is Blocked, below, since the PR can't merge without it.
    - **Done** when no checks are failing or pending, no threads are unresolved and every new comment has been answered. A PR without any checks counts as green. Go to step 5.
-   - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), or when a required check has no run on this head after all of the head's other checks have finished. Queued runs count as pending.
+   - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), or when a required check is skipped as described above. Queued runs and checks that haven't reported yet count as pending.
 3. **Wait** only while checks are pending. In T3 Code, call `watch_pull_request` and end the turn with a status that names the pending checks; it wakes on passed or failed checks and new comments, so a check that hangs without reporting stays visible in that status rather than waking you. Elsewhere, wait with a Monitor `until` loop on `gh pr checks` and the PR's comment count, not a `sleep` loop.
 4. **On each wake-up**, go back to step 2.
 5. **Finish.** Call `unwatch_pull_request` in T3 Code if you watched. List every fix that changed behavior, with its commit, so the caller can re-review the final head.
