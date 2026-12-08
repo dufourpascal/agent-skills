@@ -18,7 +18,7 @@ Answer in concise, structured output! Use bullet points for clarity if it makes 
 
 ## Independent review
 
-- After implementation and before creating a ready PR, obtain independent, read-only code reviews from both Opus 5.5 and GPT-6.2-Sol through T3 delegation.
+- After implementation and before creating a ready PR, obtain independent, read-only code reviews from both Opus 5.5 (`claude-opus-5-5`) and Haiku 5.5 (`claude-haiku-5-5`) through T3 delegation.
 - Have both reviewers examine the same final diff and relevant validation evidence. Assess findings, fix valid issues and repeat affected checks. Request follow-up review when fixes materially change the reviewed behavior.
 - One dual-model review covers implementation completion and PR creation when the diff is unchanged. Do not merge unless told to do so.
 - Brief reviewers with: the goal, the diff range, what CI already checks (type-check, lint, tests, repo static checks; don't redo them), and decisions already approved (don't re-argue them).
