@@ -18,7 +18,7 @@ A caller (such as full-stop) may pass a budget of re-check rounds and a list of 
    - **Comments outside threads** (review bodies, PR conversation): triage them the same way and reply on the PR.
    - If you made fixes, batch them into one commit per round, rerun the affected checks, push, and check again from the top of this step. After a push, only checks on the new head count, and the checks that reported on the previous head are expected on it:
      - A check from outside GitHub Actions (Vercel, CircleCI and other apps) stays pending until it reports on the new head.
-     - A GitHub Actions check is skipped when its workflow's trigger filters (`paths`, `paths-ignore`, `branches`) exclude this push: compare them with `git diff --name-only <previous head> <new head>` right after the push. Otherwise it stays pending until it reports.
+     - A GitHub Actions check is skipped when its workflow's trigger filters (`paths`, `paths-ignore`, `branches`) exclude this push: decide right after the push, comparing `pull_request` filters with the PR's whole diff (`git diff --name-only <base>...<new head>`) and `push` filters with the pushed commits (`<previous head>..<new head>`). Otherwise it stays pending until it reports.
      - A skipped check that GitHub requires is Blocked, below, since the PR can't merge without it.
    - **Done** when no checks are failing or pending, no threads are unresolved and every new comment has been answered. A PR without any checks counts as green. Go to step 5.
    - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), or when a required check is skipped as described above. Queued runs and checks that haven't reported yet count as pending.
