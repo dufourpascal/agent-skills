@@ -12,16 +12,17 @@ A caller (such as full-stop) may pass a budget of fix rounds for review comments
 ## Loop
 
 1. **Setup.** Identify the PR. In T3 Code, call `link_pull_request`.
-2. **Check.** Fetch unresolved review threads (GraphQL), new review comments and the checks (`gh pr checks`, including required checks that haven't started).
-   - **Done** when no checks are failing or pending and no threads are unresolved. A PR without any checks counts as green. Go to step 5.
-   - **Stuck:** a required check that has no run while every other check has finished (nothing would wake a watch for it), or that has been pending for over an hour, is a blocker. Stop and report it.
+2. **Check.** Fetch unresolved review threads (GraphQL), new reviews and PR comments (including review bodies without inline comments), and the checks (`gh pr checks`, including required checks that haven't started). Handle each item below, then decide.
    - **Review comments** (from people or any bot): triage each thread with the `fix-pr-issues` rules. Check it against the current code. Fix real issues with the narrowest change. Push back with a concrete reason on anything out of scope, speculative or not worth the churn. No scope creep. Reply, then resolve the thread.
    - **Failing CI:** fix it the same way.
+   - **Comments outside threads** (review bodies, PR conversation): triage them the same way and reply on the PR.
    - If you made fixes, batch them into one commit per round, rerun the affected checks, push, and check again from the top of this step.
+   - **Done** when no checks are failing or pending, no threads are unresolved and every new comment has been answered. A PR without any checks counts as green. Go to step 5.
+   - **Blocked:** stop and report when a check fails for a reason this PR didn't cause or can't fix (broken `main`, outage, flaky check), when the only pending checks have not started while everything else has finished, or when a check has been pending for over an hour.
 3. **Wait** only while checks are pending. In T3 Code, call `watch_pull_request` and end the turn; it wakes on passed or failed checks and new comments. Elsewhere, poll with `gh` about every 5 minutes.
 4. **On each wake-up**, go back to step 2.
 5. **Finish.** Call `unwatch_pull_request` in T3 Code if you watched. List every fix that changed behavior, with its commit, so the caller can re-review the final head.
 
 ## Stop and report
 
-Stop after about 5 fix rounds, when a check is stuck as described in step 2, or when the same failure or comment comes back after a fix or pushback (except a deferred finding, as above). The report covers: rounds, fixes made, whether any fix changed behavior, each pushback with its reason, and the final state.
+Stop after about 5 fix rounds, when step 2 finds the PR blocked, or when the same failure or comment comes back after a fix or pushback (except a deferred finding, as above). The report covers: rounds, fixes made, whether any fix changed behavior, each pushback with its reason, and the final state.
