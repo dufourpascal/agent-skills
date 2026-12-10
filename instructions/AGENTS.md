@@ -26,12 +26,12 @@ Answer in concise, structured output! Use bullet points for clarity if it makes 
 - Reviewers look beyond the diff: trace every consumer of changed shared code, try edge-case inputs (empty, huge, malformed, other formats), and check state after delete, reload, retry and concurrent edits. Write a small repro instead of reasoning when a claim is testable.
 - Re-checks of fixes go to one reviewer (the one that raised the finding) on the fix delta only. Run a new dual review only when behavior changed materially.
 - When fixing a finding, fix its whole class: search for the same pattern elsewhere in the change; add a regression test only if it could plausibly recur.
-- Reviewers also list added tests to cut or shrink, with a one-line reason each (exempt from "no nits"), and don't prescribe tests that fail the Tests bar.
+- After the findings, reviewers list added tests to cut or shrink, one-line reason each (exempt from "no nits"). They don't prescribe tests that fail the Tests bar.
 
 ## Tests
 
-- Only test durable contracts: a test must catch a realistic future regression. Check one-off things (old behavior gone, reverted experiments, review what-ifs) with a throwaway repro, not a committed test.
-- One case per distinct code path. Test only through public paths, never the same check in several files. No seed loops or N×M matrices; keep tests small and fast.
+- Only test durable contracts: a test must catch a realistic future regression. Check one-off things (old behavior gone, reverted experiments, review what-ifs that found no bug) with a throwaway repro in `$TMPDIR` and put its result in the review brief.
+- One case per distinct behavior; a changed limit gets both sides. Test through the module's public interface, never the same check in several files. No seed loops or N×M matrices; keep tests small and fast.
 
 ## Waiting
 
