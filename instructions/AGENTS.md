@@ -25,7 +25,13 @@ Answer in concise, structured output! Use bullet points for clarity if it makes 
 - Reviewers report findings only, most severe first, each with a concrete failure scenario. No "checked and fine" sections, no nits, pre-existing or out-of-scope items unless asked.
 - Reviewers look beyond the diff: trace every consumer of changed shared code, try edge-case inputs (empty, huge, malformed, other formats), and check state after delete, reload, retry and concurrent edits. Write a small repro instead of reasoning when a claim is testable.
 - Re-checks of fixes go to one reviewer (the one that raised the finding) on the fix delta only. Run a new dual review only when behavior changed materially.
-- When fixing a finding, fix its whole class: search for the same pattern elsewhere in the change and add a test that would have caught it.
+- When fixing a finding, fix its whole class: search for the same pattern elsewhere in the change; add a regression test only if it could plausibly recur.
+- Reviewers also list added tests to cut or shrink, with a one-line reason each (exempt from "no nits"), and don't prescribe tests that fail the Tests bar.
+
+## Tests
+
+- Only test durable contracts: a test must catch a realistic future regression. Check one-off things (old behavior gone, reverted experiments, review what-ifs) with a throwaway repro, not a committed test.
+- One case per distinct code path. Test only through public paths, never the same check in several files. No seed loops or N×M matrices; keep tests small and fast.
 
 ## Waiting
 
