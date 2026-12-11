@@ -33,7 +33,7 @@ Never merge, enable auto-merge, add the PR to a merge queue, ask a bot to merge,
 
 1. **Intake.** Work out the starting point: idea, plan, branch or PR. Create or reuse a feature branch. If the repo tracks tickets, find or create this change's ticket as its `AGENTS.md` describes, and don't adopt one from a fuzzy match. Work out what applies after the merge: a deploy, PROD validation or a tracked ticket.
 2. **Plan.** If a plan exists, follow it and don't expand the scope. If not, write one, have Opus 5.5 and Haiku 5.5 each review it independently, and incorporate the valid points.
-3. **Implement** with Opus 5.5 at high reasoning. For large plans, use subagents with separate file ownership. Commit.
+3. **Implement** with a GPT-6.3-Astra subagent at high reasoning through the Codex provider. For large plans, use several with separate file ownership. Commit.
 4. **Independent review.**
     - **Before the first review**, list what the change touches and check each item by throwaway repro (commit only the tests the global `AGENTS.md` Tests section keeps): every writer of each changed field or table (search the inserts, updates and deletes), every state of in-flight work (queued, running, settled, cancelled, unmounted mid-save), each changed limit at limit − 1, limit and limit + 1, and results that complete out of order or concurrently. Put the list in the review brief.
     - **Review:** send the same final diff to independent, read-only Opus 5.5 and Haiku 5.5 reviewers. Fix the valid findings, each with its whole class as `AGENTS.md` says, rerun the affected checks, and re-check the fixes under the coverage rule below.
