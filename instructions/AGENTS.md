@@ -9,11 +9,11 @@ Answer in concise, structured output! Use bullet points for clarity if it makes 
 ## Model routing
 
 - Default coding planning and code validation to Claude Opus 5.5 (`claude-opus-5-5`) at high reasoning.
-- Default implementation to a GPT-6.3-Astra (`gpt-6.3-astra`) subagent at high reasoning through the Codex provider.
+- Default substantial implementation to a GPT-6.3-Astra (`gpt-6.3-astra`) subagent at high reasoning through the Codex provider. A session already running GPT-6.3-Astra implements directly. Small review, CI and PR-comment fixes stay with the coordinating agent.
 - Default browser control (the user's Chrome) to Claude Opus 5.5 with Claude in Chrome (`mcp__claude-in-chrome__*`). In T3 Code, Codex sessions can't reach Chrome until openai/codex#57641 is resolved.
 - Default desktop computer use to GPT-6.2-Sol (`gpt-6.2-sol`) at high reasoning through the Codex provider.
 - Route email, Google Drive and other external-service or plugin work through GPT-6.2-Sol and the Codex provider, using the existing OpenAI integrations.
-- In T3 Code, use its orchestration tools to delegate across providers. Codex should delegate coding planning, validation and browser work to Opus; Claude should delegate implementation, computer use and external-service work to Codex. For mixed tasks, delegate the relevant subtask with its context and return the result to the coordinating agent.
+- In T3 Code, use its orchestration tools to delegate across providers. Codex should delegate coding planning, code validation and browser work to Opus; Claude should delegate substantial implementation, computer use and external-service work to Codex. For mixed tasks, delegate the relevant subtask with its context and return the result to the coordinating agent.
 - Explicit model choices in the user's request override these defaults. If a required provider or integration is unavailable, report the limitation instead of silently substituting another route.
 - For larger implementation chunks, use subagents for planning, implementation, testing and validation, with separate file ownership for parallel edits.
 
