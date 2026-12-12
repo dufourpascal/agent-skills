@@ -47,22 +47,22 @@ Never merge, enable auto-merge, add the PR to a merge queue, ask a bot to merge,
 ### Hand off and wait for the merge
 
 9. **Hand off.** Post a readiness report as a PR comment: PR link and final SHA, decisions made, review findings and pushbacks, how DEV was tested, the proof folder, the readiness snapshot, pending human requirements, the ticket state, and what happens after the merge (or that nothing does, and why). State plainly that the PR is unmerged and waiting for the user. If anything applies after the merge, do step 10, then end your turn with the same report. Otherwise say that nothing watches the PR, clean up as in Stop and report, end your turn with the report and stop.
-10. **Watch the PR.** Stop any background command or Monitor, then call `watch_pull_request` with `until: "merged"`. The watch wakes this thread on failed or passed checks, new comments or reviews, conflicts, and once when the PR merges or closes. It is the only wait: don't create a `schedule_task`, timer or poll for the merge. If the call reports the PR as already merged or closed (the user merged during the hand-off), handle that wake right away instead of ending the turn. A watched thread sits in the user's Working list, so call `t3_thread_organize` with `action: "pin"` (no `threadId`, this thread) to keep it at the top of the sidebar while it waits; the pin keeps the watch running. On each wake:
+10. **Watch the PR.** Stop any background command or Monitor, then call `watch_pull_request` with `until: "merged"`. The watch wakes this thread on failed or passed checks, new comments or reviews, conflicts, and once when the PR merges or closes. It is the only wait: don't create a `schedule_task`, timer or poll for the merge. If the call reports the PR as already merged or closed (the user merged during the hand-off), handle that wake right away instead of ending the turn. On each wake:
     - **New comments or reviews:** handle them as `babysit-pr` would, with the remaining step 4 budget (zero once the cap is spent) and without its watch, unwatch or stop rules (a comment repeated after a pushback gets answered again and listed in the readiness comment), redo steps 7–8, update the readiness comment and keep watching.
     - **Failed checks or conflicts:** fix them if the fix is small and obvious, then redo steps 7–8. Otherwise post the blocker on the PR and keep watching.
     - **Passed checks:** if the readiness comment says the PR isn't ready, redo step 8 and update it. Then end the turn with a one-line status.
     - **Still open, nothing to do:** end the turn with a one-line status.
     - **T3 stopped watching** (for example after many comment-only updates): call `watch_pull_request` again with `until: "merged"`, so the merge still wakes this thread.
-    - **Whenever you keep watching:** end the turn with a short status of what changed. Apart from the T3-stopped case above, don't call `watch_pull_request` or `pin` again; both stay on.
-    - **Closed without merging:** call `unwatch_pull_request` and `unpin`, report and stop. Leave any ticket alone.
-    - **Merged:** continue with step 11. Stay pinned until the final report.
+    - **Whenever you keep watching:** end the turn with a short status of what changed. Apart from the T3-stopped case above, don't call `watch_pull_request` again; it stays on.
+    - **Closed without merging:** call `unwatch_pull_request`, report and stop. Leave any ticket alone.
+    - **Merged:** continue with step 11.
 
 ### After the user merges
 
 11. **Watch the deploy** the merge triggers, as the repo defines it, until it is live or has failed. Record the deployment ID or URL and its status.
 12. **Validate in PROD** against the merge commit, in the repo's PROD test target (or staging, reported as staging, if the merge only deploys there), delegating browser work to GPT-6.2-Sol. Save the proof to `~/.full-stop/<repo>-<branch>/prod/`. If a deploy happened but no test target is defined, run a read-only smoke check and say so.
 13. **Close out the ticket** as the repo describes, or skip if it doesn't track tickets. Record a `Production validation` section: date, PR links, merge SHA, deployment, each check and its result, and the proof folder path. Invoking this skill counts as the request to close it, but only once PROD validation passes. If PROD was skipped, follow the repo's rule for that case, or leave the ticket open for the user. Verify every write. If a write fails, read the ticket back before retrying and report what's done.
-14. **Final report:** what shipped, the merge SHA, the deployment, how PROD was tested, skipped steps and why, pending human requirements and manual rollouts, the proof folder and the ticket with its state. Post the same summary as a PR comment, clean up as in Stop and report, and call `unpin`.
+14. **Final report:** what shipped, the merge SHA, the deployment, how PROD was tested, skipped steps and why, pending human requirements and manual rollouts, the proof folder and the ticket with its state. Post the same summary as a PR comment and clean up as in Stop and report.
 
 ## Stop and report
 
@@ -72,7 +72,7 @@ Stop instead of guessing when:
 - DEV validation fails and the cause isn't an obvious, small fix;
 - the plan turns out to be wrong or unsafe.
 
-Write the report with the current state and the exact blocker. Keep the PR unmerged, call `unwatch_pull_request` and `unpin`, and stop any background command or Monitor.
+Write the report with the current state and the exact blocker. Keep the PR unmerged, call `unwatch_pull_request` and stop any background command or Monitor.
 
 If the production deploy or PROD validation fails, don't close the ticket. Record the failure and its proof as the repo describes and leave the ticket open. If the cause is an obvious, small fix, take a follow-up PR through steps 2–10 on a new branch, link it to the ticket and hand it to the user to merge. Anything bigger: report it and stop.
 
