@@ -21,7 +21,7 @@ The council is for focused questions the user wants several independent views on
 
 ## 1. Resolve the members
 
-Use these two seats by default. Call T3's `orchestrator_capabilities` once to verify the requested models and options before starting any member.
+Use these two seats by default. Verify the requested models and options with T3's `orchestrator_capabilities` before starting any member. For a user-named model outside the default roster, use `search` to find it. A truncated catalog alone does not establish that a model is unavailable.
 
 | Member | `target.providerInstanceId` | `target.model` | `target.options` |
 | --- | --- | --- | --- |
