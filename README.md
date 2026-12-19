@@ -1,6 +1,6 @@
 # agent-skills
 
-Shared agent skills for [Claude Code](https://claude.com/claude-code) and [Codex](https://developers.openai.com/codex), packaged as plugins for both. The workflow skills assume T3 Code with both Claude Code and Codex available.
+Shared agent skills for [Claude Code](https://claude.com/claude-code) and [Codex](https://developers.openai.com/codex), packaged as plugins for both. The workflow skills use GPT-6.3-Astra through Codex in T3 Code. Each independent review uses a fresh Astra agent. The optional council pairs Astra with Gemini Neon through Antigravity.
 
 | Plugin | Skills |
 | --- | --- |

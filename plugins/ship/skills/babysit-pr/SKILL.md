@@ -5,7 +5,7 @@ description: Watch a GitHub PR until its checks are green and its review threads
 
 # Babysit PR
 
-Get an open PR to green checks and no unresolved review threads with the smallest correct changes. No bot reviews PRs on GitHub: the AI review happens before the PR, with the Opus 5.5 and Haiku 5.5 reviewers from the global `~/.codex/AGENTS.md`. Don't request a review on GitHub or wait for one. Never merge. Merging is the caller's decision.
+Get an open PR to green checks and no unresolved review threads with the smallest correct changes. No bot reviews PRs on GitHub: the AI review happens before the PR, with the independent Astra reviewer from the global `~/.codex/AGENTS.md`. Don't request a review on GitHub or wait for one. Never merge. Merging is the caller's decision.
 
 A caller (such as full-stop) may pass a budget of re-check rounds and a list of follow-ups; each fix round that changes behavior uses one, and the caller's re-check of that fix is part of the same round. Once the budget is spent, answer further findings with a pointer to the follow-ups and resolve the thread instead of fixing them; a deferred finding that comes back gets the same answer and is not a stop. Only a finding that loses data or breaks the change's main path, or a failing check that needs a code fix, still gets a fix; report it as past the budget so the caller re-checks it. Fixes for CI failures that don't change behavior (lint, formatting, types) don't use the budget.
 

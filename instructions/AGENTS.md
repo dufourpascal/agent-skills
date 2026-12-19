@@ -8,26 +8,21 @@ Answer in concise, structured output! Use bullet points for clarity if it makes 
 
 ## Model routing
 
-- Default coding planning and code validation to Claude Opus 5.5 (`claude-opus-5-5`) at high reasoning.
-- Default substantial implementation to a GPT-6.3-Astra (`gpt-6.3-astra`) subagent at high reasoning through the Codex provider. A session already running GPT-6.3-Astra implements directly. Small review, CI and PR-comment fixes stay with the coordinating agent.
-- Default browser control (the user's Chrome) to Claude Opus 5.5 with Claude in Chrome (`mcp__claude-in-chrome__*`). In T3 Code, Codex sessions can't reach Chrome until openai/codex#57641 is resolved.
-- Default desktop computer use to GPT-6.2-Sol (`gpt-6.2-sol`) at high reasoning through the Codex provider.
-- Route email, Google Drive and other external-service or plugin work through GPT-6.2-Sol and the Codex provider, using the existing OpenAI integrations.
-- In T3 Code, use its orchestration tools to delegate across providers. Codex should delegate coding planning, code validation and browser work to Opus; Claude should delegate substantial implementation, computer use and external-service work to Codex. For mixed tasks, delegate the relevant subtask with its context and return the result to the coordinating agent.
-- Explicit model choices in the user's request override these defaults. If a required provider or integration is unavailable, report the limitation instead of silently substituting another route.
-- For larger implementation chunks, use subagents for planning, implementation, testing and validation, with separate file ownership for parallel edits.
+- Use GPT-6.3-Astra (`gpt-6.3-astra`) through Codex at high reasoning for planning, implementation, validation, review, browser and desktop work, and external services. Use the existing OpenAI integrations for email, Google Drive, Mica handoffs and other plugin work.
+- An Astra session can work directly. For larger changes, split planning, implementation, testing and validation across Astra subagents with separate file ownership for parallel edits. Use T3 delegation when switching providers.
+- Only an explicitly requested council adds Gemini Neon alongside Astra. Council opinions never replace independent review.
+- Follow explicit model choices in the user's request. If a required model, provider or integration is unavailable, report the limitation. Never silently substitute another route.
 
 ## Independent review
 
-- After implementation and before creating a ready PR, obtain independent, read-only code reviews from both Opus 5.5 (`claude-opus-5-5`) and Haiku 5.5 (`claude-haiku-5-5`) through T3 delegation.
-- Have both reviewers examine the same final diff and relevant validation evidence. Assess findings, fix valid issues and repeat affected checks. Request follow-up review when fixes materially change the reviewed behavior.
-- One dual-model review covers implementation completion and PR creation when the diff is unchanged. Do not merge unless told to do so.
-- Brief reviewers with: the goal, the diff range, what CI already checks (type-check, lint, tests, repo static checks; don't redo them), and decisions already approved (don't re-argue them).
-- Reviewers report findings only, most severe first, each with a concrete failure scenario. No "checked and fine" sections, no nits, pre-existing or out-of-scope items unless asked.
-- Reviewers look beyond the diff: trace every consumer of changed shared code, try edge-case inputs (empty, huge, malformed, other formats), and check state after delete, reload, retry and concurrent edits. Write a small repro instead of reasoning when a claim is testable.
-- Re-checks of fixes go to one reviewer (the one that raised the finding) on the fix delta only. Run a new dual review only when behavior changed materially.
-- When fixing a finding, fix its whole class: search for the same pattern elsewhere in the change; add a regression test only if it could plausibly recur.
-- After the findings, reviewers list added tests to cut or shrink, one-line reason each (exempt from "no nits"). They don't prescribe tests that fail the Tests bar.
+- Use one fresh, read-only Codex Astra subagent at high reasoning for each independent review, including plan reviews and re-checks. The author never reviews their own work, even when already running Astra.
+- After implementation and before opening a ready PR, have the reviewer examine the final diff and validation evidence. One review covers both steps while the diff is unchanged. Do not merge unless told to do so.
+- Brief the reviewer on the goal, the diff range, checks already covered by CI (type-check, lint, tests, repo static checks) and approved decisions. Skip duplicate checks and settled decisions.
+- Report findings only, most severe first, each with a concrete failure scenario. Skip "checked and fine" sections, nits, pre-existing and out-of-scope items unless asked.
+- Trace every consumer of changed shared code, try edge cases (empty, huge, malformed, other formats), and check state after delete, reload, retry and concurrent edits. Write a small repro when a claim is testable.
+- Assess findings, fix valid issues across the whole change and repeat affected checks. Add a regression test only if the issue could plausibly recur.
+- Re-check just the fix delta with the original finding and the response. Request a fresh review of the full diff if behavior changed materially.
+- After the findings, list added tests to cut or shrink with one line of reasoning each (exempt from "no nits"). Don't prescribe tests that fail the Tests bar.
 
 ## Tests
 

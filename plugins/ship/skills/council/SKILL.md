@@ -1,18 +1,18 @@
 ---
 name: council
-description: Only when the user explicitly asks for the council ("ask the council", "use the council", "council round", "$council" in Codex, "/council" in Claude Code). Runs the request past four independent models (the newest Claude Fable, Claude Opus, GPT Sol and GPT Astra) and consolidates their opinions, issue lists or votes. Not for ordinary second opinions, routine code reviews or PR review loops; incidental mentions such as file names or organisations don't invoke it.
+description: Only when the user explicitly asks for the council ("ask the council", "use the council", "council round", "$council" in Codex, "/council" in Claude Code). Runs the request past two independent models (GPT-6.3-Astra and Gemini Neon) and consolidates their opinions, issue lists or votes. Not for ordinary second opinions, routine code reviews or PR review loops; incidental mentions such as file names or organisations don't invoke it.
 ---
 
 # Council
 
-Run the user's request past four independent council members and consolidate their answers. The user supplies the question; this skill defines only how the council runs.
+Run the user's request past two independent council members and consolidate their answers. The user supplies the question; this skill defines only how the council runs.
 
 Before any tool call, check both:
 
 - **The user explicitly asked for the council.** A request for a second opinion, a review or feedback without naming the council is not one. Answer it normally.
 - **You are not a council member yourself.** If your task is a council brief (it says you are a council member), answer the brief directly. Don't run this skill and don't start subagents.
 
-The council is for focused questions the user wants several independent views on. It does not replace the independent reviews in `AGENTS.md`, and it never fixes, commits or merges anything on its own.
+The council is for focused questions the user wants several independent views on. It does not replace the independent review in `AGENTS.md`, and it never fixes, commits or merges anything on its own.
 
 ## Roles
 
@@ -21,24 +21,14 @@ The council is for focused questions the user wants several independent views on
 
 ## 1. Resolve the members
 
-The council has four seats. Fill each one with the newest model of its family:
+Use these two seats by default. Call T3's `orchestrator_capabilities` once to verify the requested models and options before starting any member.
 
-| Seat | Provider | Model family |
-| --- | --- | --- |
-| Fable | Claude | Claude Fable |
-| Opus | Claude | Claude Opus |
-| Sol | Codex | GPT Sol |
-| Astra | Codex | GPT Astra |
+| Member | `target.providerInstanceId` | `target.model` | `target.options` |
+| --- | --- | --- | --- |
+| GPT-6.3-Astra | `codex` | `gpt-6.3-astra` | `{"reasoningEffort":"high"}` |
+| Gemini Neon | `antigravity` | `gemini-4-neon` | `{"thought_level":"high"}` |
 
-Call `orchestrator_capabilities` (use `search` with the family name if a family isn't in the short list) and pick the highest version of each family. Run every member at high reasoning effort (`effort` for Claude, `reasoningEffort` for Codex) unless the user names another level.
-
-If the user names models:
-
-- "X instead of Y" swaps that one seat;
-- "without Y" drops that seat;
-- a plain list ("council with Opus and Sol") replaces the whole roster.
-
-If a seat can't be filled, don't substitute another model. Run the council with the remaining members and say which seat is missing and why. A council needs at least two members: if fewer than two can run, stop before starting any and say why.
+Use the exact IDs above unless the user explicitly changes the roster or effort. A named replacement changes only that seat. A list of models replaces the roster. Never substitute a missing model. Report unavailable seats and stop before launching if fewer than two distinct models can run.
 
 Start every seat with T3 Code's `delegate_task`, including a seat that matches the main thread's own provider, model and settings, so all members run and report the same way. Without `delegate_task`, report that the council can't run rather than falling back to other subagents.
 
